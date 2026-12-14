@@ -10,7 +10,7 @@ RUN python3 -m venv /opt/yt-session-generator/venv \
 # Cobalt and its session generator run in one container and share one public IP.
 FROM ghcr.io/imputnet/cobalt:11
 USER root
-RUN apk add --no-cache python3 chromium xvfb nss freetype harfbuzz ca-certificates ttf-freefont
+RUN apk add --no-cache python3 chromium chromium-chromedriver xvfb nss freetype harfbuzz ca-certificates ttf-freefont
 COPY --from=pot-builder /opt/yt-session-generator /opt/yt-session-generator
 COPY start.sh /start.sh
 RUN chmod 755 /start.sh
