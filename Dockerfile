@@ -1,1 +1,1 @@
-FROM ghcr.io/imputnet/cobalt:10
+FROM ghcr.io/imputnet/cobalt:11
