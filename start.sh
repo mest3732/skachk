@@ -1,21 +1,27 @@
 #!/bin/sh
 set -eu
 
-# Start the local YouTube PO-token provider on the same outbound IP as Cobalt.
-node /opt/bgutil/build/main.js --host 127.0.0.1 --port 4416 &
+echo "[SKACHK] Starting virtual display for YouTube session generator"
+Xvfb :99 -ac -screen 0 1280x720x16 -nolisten tcp >/dev/null 2>&1 &
+XVFB_PID=$!
+
+echo "[SKACHK] Starting official imputnet/yt-session-generator"
+DISPLAY=:99 /opt/yt-session-generator/venv/bin/python \
+  /opt/yt-session-generator/potoken-generator.py --bind 127.0.0.1 --port 8080 &
 POT_PID=$!
 
-# Wait until the provider HTTP endpoint is accepting requests before Cobalt
-# performs its initial YouTube-session fetch.
+# Do not start Cobalt until the official provider has generated a valid token.
 attempt=0
-until node -e "fetch('http://127.0.0.1:4416/ping').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"; do
+until node -e "fetch('http://127.0.0.1:8080/token').then(async r => { if (!r.ok) process.exit(1); const j = await r.json(); process.exit(j.potoken && j.visitor_data ? 0 : 1); }).catch(() => process.exit(1))"; do
   attempt=$((attempt + 1))
-  if [ "$attempt" -ge 30 ]; then
-    echo "PO-token provider did not become ready" >&2
-    kill "$POT_PID" 2>/dev/null || true
+  if [ "$attempt" -ge 120 ]; then
+    echo "[SKACHK] ERROR: YouTube session generator did not produce poToken/visitor_data within 6 minutes" >&2
+    kill "$POT_PID" "$XVFB_PID" 2>/dev/null || true
     exit 1
   fi
-  sleep 1
+  sleep 3
 done
 
+echo "[SKACHK] Official YouTube session generator returned poToken and visitor_data"
+echo "[SKACHK] Starting Cobalt API"
 exec node /app/src/cobalt
