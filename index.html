@@ -69,6 +69,6 @@ download.addEventListener('click',async()=>{
   }
  }catch(error){
   showResult('Не удалось выполнить загрузку: '+(error.message||'ошибка сети')+'. Проверь, что сервер SKACHK запущен.');
- }finally{download.disabled=!url.value.trim();download.textContent='⇩ Подготовить загрузку';}
+ }finally{download.disabled=!isYouTubeUrl(url.value.trim());download.textContent='⇩ Подготовить загрузку';}
 });
 </script></body></html>
