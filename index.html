@@ -70,7 +70,7 @@ download.addEventListener('click',async()=>{
  if(!source){showResult('Сначала вставь ссылку на видео.');return;}
  download.disabled=true;download.textContent='⏳ Обрабатываю ссылку…';
  try{
-  const response=await fetch(API_URL,{method:'POST',headers:{'Accept':'application/json','Content-Type':'application/json'},body:JSON.stringify({url:source,videoQuality:document.getElementById('quality').value,downloadMode:format==='MP3'?'audio':'auto',audioFormat:'mp3',filenameStyle:'basic',localProcessing:'disabled'})});
+  const response=await fetch(API_URL,{method:'POST',headers:{'Accept':'application/json','Content-Type':'application/json'},body:JSON.stringify({url:source,videoQuality:document.getElementById('quality').value,downloadMode:format==='MP3'?'audio':'auto',audioFormat:'mp3',filenameStyle:'basic'})});
   const data=await response.json();
   if(!response.ok||data.status==='error')throw new Error(data.error?.code||'Сервис не смог обработать эту ссылку.');
   if(data.status==='tunnel'||data.status==='redirect'){
