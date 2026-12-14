@@ -17,7 +17,7 @@ services:
       - key: CORS_WILDCARD
         value: "0"
       - key: CORS_URL
-        value: https://6b1ec63a99cf4c38394de08e--lucky-melomakarona-6e85c3.netlify.app
+        value: https://lucky-melomakarona-6e85c3.netlify.app
       - key: RATELIMIT_MAX
         value: "5"
       - key: RATELIMIT_WINDOW
