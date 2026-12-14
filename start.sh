@@ -4,6 +4,8 @@ set -eu
 echo "[SKACHK] Starting virtual display for YouTube session generator"
 Xvfb :99 -ac -screen 0 1280x720x16 -nolisten tcp >/dev/null 2>&1 &
 XVFB_PID=$!
+# Match the official generator startup: allow Xvfb to become ready before Chromium starts.
+sleep 2
 
 echo "[SKACHK] Starting official imputnet/yt-session-generator"
 DISPLAY=:99 /opt/yt-session-generator/venv/bin/python \
