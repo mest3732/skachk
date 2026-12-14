@@ -26,23 +26,12 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,
 <div class="window" role="application" aria-label="skachk загрузчик видео">
  <header class="titlebar"><div class="brand"><div class="appicon">s</div><span>skachk</span></div><div class="controls" aria-hidden="true"><div class="winbtn">−</div><div class="winbtn">□</div><div class="winbtn close">×</div></div></header>
  <main class="main">
-  <section class="hero"><div class="tag">✦ УНИВЕРСАЛЬНЫЙ ЗАГРУЗЧИК</div><h1>Скачивай видео <span class="shine">в пару кликов</span></h1><p class="subtitle">Один экран для всех настроек загрузки.</p></section>
+  <section class="hero"><div class="tag">✦ YOUTUBE DOWNLOADER</div><h1>Скачивай с <span class="shine">YouTube</span></h1><p class="subtitle">YouTube и YouTube Shorts — в одном месте.</p></section>
   <section class="downloader">
-   <label class="label">▣ Выбери платформу</label>
-   <div class="platforms">
-    <button class="platform" data-platform="YouTube"><span class="emoji">▶️</span>YouTube</button>
-    <button class="platform active" data-platform="TikTok"><span class="emoji">♪</span>TikTok</button>
-    <button class="platform" data-platform="Instagram"><span class="emoji">📸</span>Instagram</button>
-    <button class="platform" data-platform="VK Видео"><span class="emoji">▶</span>VK Видео</button>
-    <button class="platform" data-platform="ВКонтакте"><span class="emoji">🔵</span>ВКонтакте</button>
-   </div>
+   <div class="platforms" style="display:block;margin-bottom:26px"><div class="platform active" style="min-height:54px;display:flex;align-items:center;justify-content:center;gap:10px;cursor:default"><span class="emoji" style="display:inline;margin:0">▶️</span>YouTube · YouTube Shorts</div></div>
    <label class="label" for="url">↗ Ссылка на видео</label>
-   <div class="urlrow"><input class="field" id="url" type="url" placeholder="Вставь ссылку сюда..." autocomplete="url"><button class="paste" id="paste">▣ Вставить ссылку</button></div>
-   <div class="detect" id="detect">Выбрана платформа: TikTok</div>
-   <div class="options">
-    <div><label class="label" for="quality">▤ Качество видео</label><select id="quality"><option value="max">Максимальное доступное</option><option value="2160">4K · 2160p</option><option value="1440">1440p</option><option value="1080">1080p Full HD</option><option value="720">720p HD</option></select></div>
-    <div><div class="label">♫ Формат файла</div><div class="formatrow"><button class="format active" data-format="MP4">▶ MP4 · Видео</button><button class="format" data-format="MP3">♫ MP3 · Аудио</button></div></div>
-   </div>
+   <div class="urlrow"><input class="field" id="url" type="url" placeholder="Вставь ссылку на YouTube или Shorts..." autocomplete="url"><button class="paste" id="paste">▣ Вставить ссылку</button></div>
+   <div class="detect" id="detect">Вставь ссылку на YouTube-видео.</div>
    <button class="primary" id="download" disabled>⇩ Подготовить загрузку</button>
    <p class="note">Сохраняй только материалы, которые имеешь право скачивать. Доступное качество зависит от оригинала.</p>
    <div class="message" id="message" role="status"></div>
@@ -51,12 +40,9 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,
  <footer class="statusbar"><span class="statusleft"><span class="dot"></span>Готов к работе</span><span>skachk · Media downloader</span></footer>
 </div>
 <script>
-let platform='TikTok',format='MP4';const url=document.getElementById('url'),download=document.getElementById('download'),message=document.getElementById('message'),detect=document.getElementById('detect');
-const known=[['youtube.com','YouTube'],['youtu.be','YouTube'],['tiktok.com','TikTok'],['instagram.com','Instagram'],['vk.com/video','VK Видео'],['vkvideo.ru','VK Видео'],['vk.com','ВКонтакте']];
-function guessPlatform(value){const s=value.toLowerCase();for(const [part,name] of known){if(s.includes(part))return name}return ''}
-function refresh(){download.disabled=!url.value.trim();const found=guessPlatform(url.value);if(found){platform=found;document.querySelectorAll('.platform').forEach(b=>b.classList.toggle('active',b.dataset.platform===platform));detect.textContent='Ссылка распознана: '+platform;}else{detect.textContent='Выбрана платформа: '+platform;}message.style.display='none'}
-document.querySelectorAll('.platform').forEach(b=>b.addEventListener('click',()=>{platform=b.dataset.platform;document.querySelectorAll('.platform').forEach(x=>x.classList.toggle('active',x===b));detect.textContent='Выбрана платформа: '+platform;}));
-document.querySelectorAll('[data-format]').forEach(b=>b.addEventListener('click',()=>{format=b.dataset.format;document.querySelectorAll('[data-format]').forEach(x=>x.classList.toggle('active',x===b));}));
+const url=document.getElementById('url'),download=document.getElementById('download'),message=document.getElementById('message'),detect=document.getElementById('detect');
+function isYouTubeUrl(value){try{const u=new URL(value);const host=u.hostname.toLowerCase().replace(/^www\\./,'');return ['youtube.com','m.youtube.com','youtu.be'].includes(host)&&(host==='youtu.be'||u.pathname.startsWith('/watch')||u.pathname.startsWith('/shorts/')||u.pathname.startsWith('/live/')||u.pathname.startsWith('/embed/'));}catch{return false}}
+function refresh(){const value=url.value.trim();const valid=isYouTubeUrl(value);download.disabled=!valid;detect.textContent=value?(valid?'Ссылка YouTube распознана.':'Поддерживаются только ссылки YouTube и YouTube Shorts.'):'Вставь ссылку на YouTube-видео.';message.style.display='none'}
 url.addEventListener('input',refresh);
 document.getElementById('paste').addEventListener('click',async()=>{try{url.value=await navigator.clipboard.readText();refresh();}catch(e){message.textContent='Браузер не разрешил доступ к буферу обмена. Вставь ссылку сочетанием Ctrl + V.';message.style.display='block';}});
 const API_URL='https://skachk-api.onrender.com/';
