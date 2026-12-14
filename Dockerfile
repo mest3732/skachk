@@ -4,7 +4,8 @@ RUN apk add --no-cache git python3 py3-pip
 WORKDIR /opt/yt-session-generator
 RUN git clone --depth 1 https://github.com/imputnet/yt-session-generator.git .
 RUN python3 -m venv /opt/yt-session-generator/venv \
-    && /opt/yt-session-generator/venv/bin/pip install --no-cache-dir -r requirements.txt
+    && /opt/yt-session-generator/venv/bin/pip install --no-cache-dir -r requirements.txt \
+    && sed -i 's/nodriver.start(headless=False,/nodriver.start(headless=False, no_sandbox=True,/' /opt/yt-session-generator/potoken_generator/extractor.py
 
 # Cobalt and its session generator run in one container and share one public IP.
 FROM ghcr.io/imputnet/cobalt:11
