@@ -41,7 +41,7 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,
 </div>
 <script>
 const url=document.getElementById('url'),download=document.getElementById('download'),message=document.getElementById('message'),detect=document.getElementById('detect');
-function isYouTubeUrl(value){try{const u=new URL(value);const host=u.hostname.toLowerCase().replace(/^www\\./,'');return ['youtube.com','m.youtube.com','youtu.be'].includes(host)&&(host==='youtu.be'||u.pathname.startsWith('/watch')||u.pathname.startsWith('/shorts/')||u.pathname.startsWith('/live/')||u.pathname.startsWith('/embed/'));}catch{return false}}
+function isYouTubeUrl(value){try{const u=new URL(value);const host=u.hostname.toLowerCase().replace(/^www\./,'');return ['youtube.com','m.youtube.com','youtu.be'].includes(host)&&(host==='youtu.be'||u.pathname.startsWith('/watch')||u.pathname.startsWith('/shorts/')||u.pathname.startsWith('/live/')||u.pathname.startsWith('/embed/'));}catch{return false}}
 function refresh(){const value=url.value.trim();const valid=isYouTubeUrl(value);download.disabled=!valid;detect.textContent=value?(valid?'Ссылка YouTube распознана.':'Поддерживаются только ссылки YouTube и YouTube Shorts.'):'Вставь ссылку на YouTube-видео.';message.style.display='none'}
 url.addEventListener('input',refresh);
 document.getElementById('paste').addEventListener('click',async()=>{try{url.value=await navigator.clipboard.readText();refresh();}catch(e){message.textContent='Браузер не разрешил доступ к буферу обмена. Вставь ссылку сочетанием Ctrl + V.';message.style.display='block';}});
