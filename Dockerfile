@@ -1,1 +1,1 @@
-FROM ghcr.io/imputnet/cobalt:latest
+FROM ghcr.io/imputnet/cobalt:10
